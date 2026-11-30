@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: Apache-2.0
+// VeilLab AI: privacy-preserving bound check for one commitment per prover.
+// Based on Midnight's official private-bid pattern. Not yet compilation-verified.
+// A proof enforces the declared private value is <= the public limit;
+// it does NOT establish that this value correctly describes a separate trading strategy.
+pragma language_version 0.28;
+import CompactStandardLibrary;
+
+export sealed ledger maximumRiskBps: Uint<16>;
+export ledger riskCommitments: Map<Bytes<32>, Bytes<32>>;
+
+// Private witness supplied from locally protected state.
+witness localSecretKey(): Bytes<32>;
+
+constructor(maximum: Uint<16>) {
+  assert(maximum > 0 && maximum <= 10000, "Invalid public risk cap");
+  maximumRiskBps = disclose(maximum);
+}
+
+// Bind derived keys to this contract to limit cross-contract linkage.
+circuit derive(purpose: Bytes<32>, secretKey: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<3, Bytes<32>>>([purpose, kernel.self().bytes, secretKey]);
+}
+
+export circuit registerCompliantRisk(privateRiskBps: Uint<16>): [] {
+  const secretKey = localSecretKey();
+  assert(privateRiskBps > 0, "Risk must be nonzero");
+  assert(privateRiskBps <= maximumRiskBps, "Risk exceeds public cap");
+
+  const proverId = disclose(derive(pad(32, "veillab:prover:v1"), secretKey));
+  assert(!riskCommitments.member(proverId), "Already registered");
+
+  // Stores a hiding commitment to the PRIVATE risk number, not its value.
+  const salt = derive(pad(32, "veillab:risk:salt:v1"), secretKey);
+  riskCommitments.insert(proverId, persistentCommit<Uint<16>>(privateRiskBps, salt));
+}

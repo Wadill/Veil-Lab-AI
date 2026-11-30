@@ -1,5 +1,5 @@
-import StrategyLabDashboard from "@/components/strategylab-dashboard";
+import VeilLabDashboard from "@/components/veillab-dashboard";
 
 export default function Home() {
-  return <StrategyLabDashboard />;
+  return <VeilLabDashboard />;
 }

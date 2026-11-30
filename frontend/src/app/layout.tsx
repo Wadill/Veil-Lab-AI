@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "StrategyLab AI | The Strategy Workbench",
-  description:
-    "Design, backtest and paper-trade crypto strategies with transparent analytics. StrategyLab AI is an independent strategy research workspace.",
+  title: "VeilLab AI | Private Strategies, Verifiable Results",
+  description: "A privacy-first AI strategy research workspace exploring Midnight Compact circuits, zero-knowledge proofs and selective disclosure.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
